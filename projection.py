@@ -3,8 +3,10 @@ import numpy as np
 
 def setup_mac(L, H, h):
     """Set up the MAC Grid based on it's dimensions and number of cells in each direction."""
-    N1 = h*L
-    N2 = h*H
+    N1 = round(L / h)
+    N2 = round(H / h)
+    if not (np.isclose(N1 * h, L) and np.isclose(N2 * h, H)):
+        raise ValueError(f"L={L} and H={H} must be integer multiples of h={h}.")
     # Constructing the cell centers and cell faces for the MAC grid.
     # Padding x_c and y_c now. That makes the x and y arrays the same size. The padded points become the ghost points.
     x_c = (np.arange(N1 + 2) - 0.5) * h  # Cell center in x direction
@@ -75,8 +77,8 @@ def apply_bc_lid_cavity(u, v, U_lid=1.0):
     return u, v
 
 
-def init_lid_cavity(N1, N2, U_lid=1.0):
-    h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = setup_mac(1.0, 1.0, h=0.01)
+def init_lid_cavity(h=0.01, U_lid=1.0):
+    h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = setup_mac(1.0, 1.0, h)
 
     # Here we write the function we want to use to initialize the velocity and pressure fields.
     u = np.zeros_like(Xu)  # shape (N1 + 1, N2 + 2)
@@ -102,18 +104,19 @@ def channel_bc(u, v, Yu, H, U_max=1.0, apply_outlet_u=True):
     return u, v
 
 
-def init_channel(L, H, N1, N2, p_out=0.0, U_max=1.0):
-    '''Initializes the benchmark problem consiting of a straight channel with a parabolic flow profile.'''
-    h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = setup_mac(L, H, h=0.01)
+def init_channel(L, H, h=0.01, p_out=0.0, U_max=1.0):
+    """Initializes the benchmark problem consiting of a straight channel with a parabolic flow profile."""
+    h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = setup_mac(L, H, h)
     u = np.zeros_like(Xu)
     v = np.zeros_like(Xv)
     p = np.full_like(Xp, p_out, dtype=float)
     channel_bc(u, v, Yu, H, U_max, apply_outlet_u=True)
     return u, v, p, h, (Xp, Yp), (Xu, Yu), (Xv, Yv)
 
-#def init_bw_step():
 
-lid = init_lid_cavity(100, 100)
+# def init_bw_step():
+
+lid = init_lid_cavity()
 print(div(lid[0], lid[1], lid[3]))
 print(laplace(lid[0], lid[1], lid[3]))
 print(grad_p(lid[2], lid[3]))
