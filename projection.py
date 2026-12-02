@@ -135,10 +135,3 @@ def init_bw_step(L, H, Ls, Hs, h=0.01, p_out=0.0):
     v[0, 1:-1] = -v[1, 1:-1]
     v[-1, 1:-1] = v[-2, 1:-1]
     return u, v, p, h, (Xp, Yp), (Xu, Yu), (Xv, Yv)
-
-
-lid = init_lid_cavity()
-print(div(lid[0], lid[1], lid[3]))
-print(laplace(lid[0], lid[1], lid[3]))
-print(grad_p(lid[2], lid[3]))
-print(conv_terms(lid[0], lid[1], lid[3]))
