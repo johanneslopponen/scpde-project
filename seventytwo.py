@@ -38,12 +38,14 @@ def poisson_b(us, vs, rho, h, dt, phib=None):
 
 
 def solve_ab(u, v, h, dt, rho, phib=None):
+    outlet = phib is not None
     b = poisson_b(u, v, rho, h, dt, phib)
     N1, N2 = b.shape
-    A = poisson_A(N1, N2)
+    A = poisson_A(N1, N2,outlet=outlet)
     lu = splu(A)
     b_vec = b.ravel(order="F")
-    b_vec[0] = 0.0
+    if not outlet:
+        b_vec[0] = 0.0
     phi_vec = lu.solve(b_vec)
     phi = phi_vec.reshape((N1, N2), order="F")
     return phi

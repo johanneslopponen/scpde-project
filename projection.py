@@ -38,9 +38,6 @@ def grad_p(p, h):
 
 # Equations 27 and 28 in the report.
 def laplace(u, v, h):
-    # Remove ghost cells
-    u = u[1:-1, 1:-1]
-    v = v[1:-1, 1:-1]
     uxx = (u[2:, 1:-1] - 2 * u[1:-1, 1:-1] + u[:-2, 1:-1]) / h**2
     uyy = (u[1:-1, 2:] - 2 * u[1:-1, 1:-1] + u[1:-1, :-2]) / h**2
     vxx = (v[2:, 1:-1] - 2 * v[1:-1, 1:-1] + v[:-2, 1:-1]) / h**2
@@ -50,9 +47,6 @@ def laplace(u, v, h):
 
 # Equations 29–36 in the report.
 def conv_terms(u, v, h):
-    # Remove ghost cells
-    u = u[1:-1, 1:-1]
-    v = v[1:-1, 1:-1]
     # 4-point averages at interior u-nodes (N1 - 1, N2) and interior v-nodes (N1, N2 - 1)
     v_avg = 0.25 * (v[1:-2, :-1] + v[2:-1, :-1] + v[1:-2, 1:] + v[2:-1, 1:])
     u_avg = 0.25 * (u[:-1, 1:-2] + u[1:, 1:-2] + u[:-1, 2:-1] + u[1:, 2:-1])
@@ -128,11 +122,13 @@ def init_bw_step(L, H, Ls, Hs, h=0.01, p_out=0.0):
     u = np.zeros_like(Xu)
     v = np.zeros_like(Xv)
     p = np.full_like(Xp, p_out, dtype=float)
+    ns_x = round(Ls / h)
+    ns_y = round(Hs / h)
     # Apply boundary conditions for the backward facing step
     u[0, 1:-1] = 1.0  # Inlet velocity
     u[-1, 1:-1] = u[-2, 1:-1]  # Outlet velocity
-    u[0:Ls, 0:Hs] = 0
-    v[0:Ls, 0:Hs] = 0
+    u[0 : ns_x + 1, 0 : ns_y + 1] = 0
+    v[0 : ns_x + 1, 0 : ns_y + 1] = 0
     v[:, 0] = 0.0  # Bottom wall
     v[:, -1] = 0.0  # Top wall
     # Ghost cells
