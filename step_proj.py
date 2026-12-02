@@ -4,7 +4,7 @@ from projection import *
 from seventytwo import solve_ab
 
 
-def step_proj(u, v, p, h, dt, nu, rho, f, apply_bc):
+def step_proj(u, v, p, h, dt, nu, rho, f, apply_bc, **bc_kwargs):
     """Performs a single time step of the projection method."""
     u_star = u.copy()
     u_star[1:-1, 1:-1] = (
@@ -22,7 +22,7 @@ def step_proj(u, v, p, h, dt, nu, rho, f, apply_bc):
         + nu * dt * laplace(u, v, h)[1]
         + dt * f[1]
     )
-    u_star, v_star = apply_bc(u_star, v_star, U_lid=1.0)
+    u_star, v_star = apply_bc(u_star, v_star, **bc_kwargs)
     phi = solve_ab(u_star, v_star, h, dt, rho)
     u_np = u_star.copy()
     v_np = v_star.copy()
