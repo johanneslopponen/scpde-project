@@ -22,6 +22,7 @@ def step_proj(u, v, p, h, dt, nu, rho, f, apply_bc):
         + nu * dt * laplace(u, v, h)[1]
         + dt * f[1]
     )
+    u_star, v_star = apply_bc(u_star, v_star, U_lid=1.0)
     phi = solve_ab(u_star, v_star, h, dt, rho)
     u_np = u_star.copy()
     v_np = v_star.copy()
@@ -29,5 +30,4 @@ def step_proj(u, v, p, h, dt, nu, rho, f, apply_bc):
     v_np[1:-1, 1:-1] -= dt / rho * grad_p(phi, h)[1]
     p_np = p.copy()
     p_np[1:-1,1:-1] += phi
-    u_star, v_star = apply_bc(u_star, v_star, U_lid=1.0)
     return u_np, v_np, p_np
