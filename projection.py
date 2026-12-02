@@ -63,13 +63,13 @@ def conv_terms(u, v, h):
 
 
 def apply_bc_lid_cavity(u, v, U_lid=1.0):
-    # --- Normal components (directly on the boundary faces) ---
+    """Applies the boundary conditions for a lid-driven cavity."""
     u[0, :] = 0.0  # Left wall  (x = 0)
     u[-1, :] = 0.0  # Right wall (x = 1)
     v[:, 0] = 0.0  # Bottom wall (y = 0)
     v[:, -1] = 0.0  # Top lid     (y = 1)
 
-    # --- Tangential components (ghost cells, average at wall = g) ---
+    # Ghost cells
     u[1:-1, 0] = -u[1:-1, 1]  # Bottom wall: u = 0
     u[1:-1, -1] = 2.0 * U_lid - u[1:-1, -2]  # Top lid:     u = U_lid
     v[0, 1:-1] = -v[1, 1:-1]  # Left wall:   v = 0
@@ -78,6 +78,7 @@ def apply_bc_lid_cavity(u, v, U_lid=1.0):
 
 
 def init_lid_cavity(h=0.01, U_lid=1.0):
+    """Initializes the benchmark problem consisting of a lid-driven cavity."""
     h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = setup_mac(1.0, 1.0, h)
 
     # Here we write the function we want to use to initialize the velocity and pressure fields.
@@ -90,6 +91,7 @@ def init_lid_cavity(h=0.01, U_lid=1.0):
 
 
 def channel_bc(u, v, Yu, H, U_max=1.0, apply_outlet_u=True):
+    """Applies the boundary conditions for a straight channel with a parabolic flow profile."""
     y_in = Yu[0, 1:-1]
     u[0, 1:-1] = 4.0 * U_max * (y_in / H) * (1.0 - y_in / H)
     if apply_outlet_u:
@@ -114,7 +116,26 @@ def init_channel(L, H, h=0.01, p_out=0.0, U_max=1.0):
     return u, v, p, h, (Xp, Yp), (Xu, Yu), (Xv, Yv)
 
 
-# def init_bw_step():
+def init_bw_step(L, H, Ls, Hs, h=0.01, p_out=0.0):
+    """Initializes the benchmark problem consisting of a backward facing step."""
+    h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = setup_mac(L + Ls, H + Hs, h)
+    u = np.zeros_like(Xu)
+    v = np.zeros_like(Xv)
+    p = np.full_like(Xp, p_out, dtype=float)
+    # Apply boundary conditions for the backward facing step
+    u[0, 1:-1] = 1.0  # Inlet velocity
+    u[-1, 1:-1] = u[-2, 1:-1]  # Outlet velocity
+    u[0:Ls, 0:Hs] = 0
+    v[0:Ls, 0:Hs] = 0
+    v[:, 0] = 0.0  # Bottom wall
+    v[:, -1] = 0.0  # Top wall
+    # Ghost cells
+    u[1:-1, 0] = -u[1:-1, 1]
+    u[1:-1, -1] = -u[1:-1, -2]
+    v[0, 1:-1] = -v[1, 1:-1]
+    v[-1, 1:-1] = v[-2, 1:-1]
+    return u, v, p, h, (Xp, Yp), (Xu, Yu), (Xv, Yv)
+
 
 lid = init_lid_cavity()
 print(div(lid[0], lid[1], lid[3]))
