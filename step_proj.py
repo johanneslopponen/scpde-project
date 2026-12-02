@@ -1,5 +1,3 @@
-import numpy as np
-
 from projection import *
 from seventytwo import solve_ab
 
