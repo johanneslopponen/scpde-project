@@ -20,7 +20,7 @@ def step_proj(u, v, p, h, dt, nu, rho, f):
         + nu * dt * laplace(u, v, h)[1]
         + dt * f
     )
-    phi = solve_ab(u, v, h, dt, rho)
+    phi = solve_ab(u_star, v_star, h, dt, rho)
     u_np = u_star - dt / rho * grad_p(phi, h)[0]
     v_np = v_star - dt / rho * grad_p(phi, h)[1]
     p_np = p + phi
