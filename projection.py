@@ -38,6 +38,9 @@ def grad_p(p, h):
 
 # Equations 27 and 28 in the report.
 def laplace(u, v, h):
+    # Remove ghost cells
+    u = u[1:-1, 1:-1]
+    v = v[1:-1, 1:-1]
     uxx = (u[2:, 1:-1] - 2 * u[1:-1, 1:-1] + u[:-2, 1:-1]) / h**2
     uyy = (u[1:-1, 2:] - 2 * u[1:-1, 1:-1] + u[1:-1, :-2]) / h**2
     vxx = (v[2:, 1:-1] - 2 * v[1:-1, 1:-1] + v[:-2, 1:-1]) / h**2
@@ -47,6 +50,9 @@ def laplace(u, v, h):
 
 # Equations 29–36 in the report.
 def conv_terms(u, v, h):
+    # Remove ghost cells
+    u = u[1:-1, 1:-1]
+    v = v[1:-1, 1:-1]
     # 4-point averages at interior u-nodes (N1 - 1, N2) and interior v-nodes (N1, N2 - 1)
     v_avg = 0.25 * (v[1:-2, :-1] + v[2:-1, :-1] + v[1:-2, 1:] + v[2:-1, 1:])
     u_avg = 0.25 * (u[:-1, 1:-2] + u[1:, 1:-2] + u[:-1, 2:-1] + u[1:, 2:-1])

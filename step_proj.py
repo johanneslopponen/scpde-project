@@ -8,20 +8,20 @@ def step_proj(u, v, p, h, dt, nu, rho, f):
     """Performs a single time step of the projection method."""
     u_star = (
         u
-        + dt * conv_terms(u, v, h)
-        - dt / rho * grad_p(p, h)
-        + nu * dt * laplace(u, v, h)
+        - dt * conv_terms(u, v, h)[0]
+        - dt / rho * grad_p(p, h)[0]
+        + nu * dt * laplace(u, v, h)[0]
         + dt * f
     )
     v_star = (
         v
-        + dt * conv_terms(u, v, h)
-        - dt / rho * grad_p(p, h)
-        + nu * dt * laplace(u, v, h)
+        - dt * conv_terms(u, v, h)[1]
+        - dt / rho * grad_p(p, h)[1]
+        + nu * dt * laplace(u, v, h)[1]
         + dt * f
     )
     phi = solve_ab(u, v, h, dt, rho)
-    u_np = u_star - dt / rho * grad_p(phi, h)
-    v_np = v_star - dt / rho * grad_p(phi, h)
+    u_np = u_star - dt / rho * grad_p(phi, h)[0]
+    v_np = v_star - dt / rho * grad_p(phi, h)[1]
     p_np = p + phi
     return u_np, v_np, p_np
