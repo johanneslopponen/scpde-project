@@ -76,7 +76,6 @@ def apply_bc_lid_cavity(u, v, U_lid=1.0):
     v[-1, 1:-1] = -v[-2, 1:-1]  # Right wall:  v = 0
     return u, v
 
-
 def init_lid_cavity(h=0.01, U_lid=1.0):
     """Initializes the benchmark problem consisting of a lid-driven cavity."""
     h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = setup_mac(1.0, 1.0, h)
@@ -116,19 +115,14 @@ def init_channel(L, H, h=0.01, p_out=0.0, U_max=1.0):
     return u, v, p, h, (Xp, Yp), (Xu, Yu), (Xv, Yv)
 
 
-def init_bw_step(L, H, Ls, Hs, h=0.01, p_out=0.0):
-    """Initializes the benchmark problem consisting of a backward facing step."""
-    h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = setup_mac(L + Ls, H + Hs, h)
-    u = np.zeros_like(Xu)
-    v = np.zeros_like(Xv)
-    p = np.full_like(Xp, p_out, dtype=float)
-    ns_x = round(Ls / h)
-    ns_y = round(Hs / h)
-    # Apply boundary conditions for the backward facing step
-    u[0, 1:-1] = 1.0  # Inlet velocity
+def bw_bc(u, v, Yu, H, Hs, U_max=1.0):
+    """Applies the boundary conditions for a backward facing step."""
+    y_in = Yu[0, 1:-1]
+    H_in = H - Hs
+    eta = (y_in - Hs) / H_in
+    u[0, 1:-1] = np.where(y_in > Hs, 4.0 * U_max * eta * (1.0 - eta), 0.0)
+
     u[-1, 1:-1] = u[-2, 1:-1]  # Outlet velocity
-    u[0 : ns_x + 1, 0 : ns_y + 1] = 0
-    v[0 : ns_x + 1, 0 : ns_y + 1] = 0
     v[:, 0] = 0.0  # Bottom wall
     v[:, -1] = 0.0  # Top wall
     # Ghost cells
@@ -136,4 +130,16 @@ def init_bw_step(L, H, Ls, Hs, h=0.01, p_out=0.0):
     u[1:-1, -1] = -u[1:-1, -2]
     v[0, 1:-1] = -v[1, 1:-1]
     v[-1, 1:-1] = v[-2, 1:-1]
+    return u, v
+
+
+def init_bw_step(L, H, Ls, Hs, h=0.01, p_out=0.0, U_max=1.0):
+    """Initializes the benchmark problem consisting of a backward facing step."""
+    if not (np.isclose(round(Ls / h) * h, Ls) and np.isclose(round(Hs / h) * h, Hs)):
+        raise ValueError(f"Ls={Ls} and Hs={Hs} must be integer multiples of h={h}.")
+    h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = setup_mac(L, H, h)
+    u = np.zeros_like(Xu)
+    v = np.zeros_like(Xv)
+    p = np.full_like(Xp, p_out, dtype=float)
+    bw_bc(u, v, Yu, H + Hs, Hs, U_max=1.0)
     return u, v, p, h, (Xp, Yp), (Xu, Yu), (Xv, Yv)
