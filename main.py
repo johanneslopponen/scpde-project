@@ -1,3 +1,7 @@
+import numpy as np
+from scipy.sparse import lil_matrix
+import matplotlib.pyplot as plt
+
 def MAC_grid(L, H, N1, N2):
     
     # Mesh sizes
