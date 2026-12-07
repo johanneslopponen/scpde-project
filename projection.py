@@ -76,6 +76,7 @@ def apply_bc_lid_cavity(u, v, U_lid=1.0):
     v[-1, 1:-1] = -v[-2, 1:-1]  # Right wall:  v = 0
     return u, v
 
+
 def init_lid_cavity(h=0.01, U_lid=1.0):
     """Initializes the benchmark problem consisting of a lid-driven cavity."""
     h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = setup_mac(1.0, 1.0, h)
@@ -115,14 +116,15 @@ def init_channel(L, H, h=0.01, p_out=0.0, U_max=1.0):
     return u, v, p, h, (Xp, Yp), (Xu, Yu), (Xv, Yv)
 
 
-def bw_bc(u, v, Yu, H, Hs, U_max=1.0):
+def bw_bc(u, v, Yu, H, Hs, nx_s, ny_s, U_max=1.0, apply_outlet_u=True):
     """Applies the boundary conditions for a backward facing step."""
     y_in = Yu[0, 1:-1]
     H_in = H - Hs
     eta = (y_in - Hs) / H_in
     u[0, 1:-1] = np.where(y_in > Hs, 4.0 * U_max * eta * (1.0 - eta), 0.0)
 
-    u[-1, 1:-1] = u[-2, 1:-1]  # Outlet velocity
+    if apply_outlet_u:
+        u[-1, 1:-1] = u[-2, 1:-1]  # Outlet velocity
     v[:, 0] = 0.0  # Bottom wall
     v[:, -1] = 0.0  # Top wall
     # Ghost cells
@@ -130,6 +132,12 @@ def bw_bc(u, v, Yu, H, Hs, U_max=1.0):
     u[1:-1, -1] = -u[1:-1, -2]
     v[0, 1:-1] = -v[1, 1:-1]
     v[-1, 1:-1] = v[-2, 1:-1]
+
+    # Treat the step
+    u[: nx_s + 1, : ny_s + 1] = 0.0
+    v[: nx_s + 1, : ny_s + 1] = 0.0
+    u[1:nx_s, ny_s] = -u[1:nx_s, ny_s + 1]  # Step top
+    v[nx_s, 1:ny_s] = -v[nx_s + 1, 1:ny_s]  # Step face
     return u, v
 
 
@@ -141,5 +149,7 @@ def init_bw_step(L, H, Ls, Hs, h=0.01, p_out=0.0, U_max=1.0):
     u = np.zeros_like(Xu)
     v = np.zeros_like(Xv)
     p = np.full_like(Xp, p_out, dtype=float)
-    bw_bc(u, v, Yu, H + Hs, Hs, U_max=1.0)
+    nx_s = round(Ls / h)
+    ny_s = round(Hs / h)
+    bw_bc(u, v, Yu, H, Hs, nx_s=nx_s, ny_s=ny_s, U_max=U_max)
     return u, v, p, h, (Xp, Yp), (Xu, Yu), (Xv, Yv)
