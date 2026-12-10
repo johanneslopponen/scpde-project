@@ -58,14 +58,14 @@ def poisson_rhs_bw(u_star, v_star, h, dt, rho, fluid, phib):
 
 
 def step_bw(u, v, p, h, dt, nu, rho, geom, lu, fluid, p_out=0.0):
-    bc = dict(
-        Yu=geom["Yu"],
-        H=geom["H"],
-        Hs=geom["Hs"],
-        nx_s=geom["nx_s"],
-        ny_s=geom["ny_s"],
-        U_max=geom["U_max"],
-    )
+    bc = {
+        "Yu": geom["Yu"],
+        "H": geom["H"],
+        "Hs": geom["Hs"],
+        "nx_s": geom["nx_s"],
+        "ny_s": geom["ny_s"],
+        "U_max": geom["U_max"],
+    }
 
     cu, cv = conv_terms(u, v, h)
     lap_u, lap_v = laplace(u, v, h)
@@ -152,12 +152,12 @@ def bw_solver(
 ):
     nu = U_max * Hs / Re
 
-    u, v, p, h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = init_bw_step(
+    u, v, p, h, (_Xp, _Yp), (_Xu, Yu), (_Xv, _Yv) = init_bw_step(
         L, H, Ls, Hs, h=h, p_out=p_out, U_max=U_max
     )
     N1, N2 = round(L / h), round(H / h)
     nx_s, ny_s = round(Ls / h), round(Hs / h)
-    geom = dict(Yu=Yu, H=H, Hs=Hs, nx_s=nx_s, ny_s=ny_s, U_max=U_max)
+    geom = {"Yu": Yu, "H": H, "Hs": Hs, "nx_s": nx_s, "ny_s": ny_s, "U_max": U_max}
 
     fluid = fluid_mask(N1, N2, nx_s, ny_s)
     lu, _ = poisson_bw(fluid)
@@ -177,16 +177,16 @@ def bw_solver(
 
         if n % report_every == 0 or change < steady_tol:
             q_in, q_out = fluxes(u, h)
-            rec = dict(
-                n=n,
-                t=t,
-                dt=dt,
-                change=change,
-                q_in=q_in,
-                q_out=q_out,
-                div_star=max_div(u_star, v_star, h, fluid),
-                div=max_div(u, v, h, fluid),
-            )
+            rec = {
+                "n": n,
+                "t": t,
+                "dt": dt,
+                "change": change,
+                "q_in": q_in,
+                "q_out": q_out,
+                "div_star": max_div(u_star, v_star, h, fluid),
+                "div": max_div(u, v, h, fluid),
+            }
             history.append(rec)
             if verbose:
                 print(
@@ -200,23 +200,23 @@ def bw_solver(
             break
 
     q_in, q_out = fluxes(u, h)
-    result = dict(
-        u=u,
-        v=v,
-        p=p,
-        h=h,
-        nu=nu,
-        Re=Re,
-        t=t,
-        steps=n,
-        fluid=fluid,
-        geom=dict(L=L, H=H, Ls=Ls, Hs=Hs, nx_s=nx_s, ny_s=ny_s),
-        q_in=q_in,
-        q_out=q_out,
-        max_div=max_div(u, v, h, fluid),
-        x_r=reattachment_length(u, h, nx_s),
-        history=history,
-    )
+    result = {
+        "u": u,
+        "v": v,
+        "p": p,
+        "h": h,
+        "nu": nu,
+        "Re": Re,
+        "t": t,
+        "steps": n,
+        "fluid": fluid,
+        "geom": {"L": L, "H": H, "Ls": Ls, "Hs": Hs, "nx_s": nx_s, "ny_s": ny_s},
+        "q_in": q_in,
+        "q_out": q_out,
+        "max_div": max_div(u, v, h, fluid),
+        "x_r": reattachment_length(u, h, nx_s),
+        "history": history,
+    }
     if verbose:
         xr = result["x_r"]
         print(f"Re = {Re}, nu = {nu:.4g}, h = {h}")
