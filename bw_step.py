@@ -1,5 +1,5 @@
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.patches import Rectangle
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
@@ -58,8 +58,14 @@ def poisson_rhs_bw(u_star, v_star, h, dt, rho, fluid, phib):
 
 
 def step_bw(u, v, p, h, dt, nu, rho, geom, lu, fluid, p_out=0.0):
-    bc = dict(Yu=geom["Yu"], H=geom["H"], Hs=geom["Hs"], nx_s=geom["nx_s"],
-              ny_s=geom["ny_s"], U_max=geom["U_max"])
+    bc = dict(
+        Yu=geom["Yu"],
+        H=geom["H"],
+        Hs=geom["Hs"],
+        nx_s=geom["nx_s"],
+        ny_s=geom["ny_s"],
+        U_max=geom["U_max"],
+    )
 
     cu, cv = conv_terms(u, v, h)
     lap_u, lap_v = laplace(u, v, h)
@@ -128,9 +134,22 @@ def reattachment_length(u, h, nx_s):
     return None
 
 
-def bw_solver(L=6.0, H=1.0, Ls=1.0, Hs=0.5, h=0.02, Re=100.0, U_max=1.0, rho=1.0,
-              p_out=0.0, t_end=40.0, C=0.5, steady_tol=1e-5, report_every=500,
-              verbose=True):
+def bw_solver(
+    L=6.0,
+    H=1.0,
+    Ls=1.0,
+    Hs=0.5,
+    h=0.02,
+    Re=100.0,
+    U_max=1.0,
+    rho=1.0,
+    p_out=0.0,
+    t_end=40.0,
+    C=0.5,
+    steady_tol=1e-5,
+    report_every=500,
+    verbose=True,
+):
     nu = U_max * Hs / Re
 
     u, v, p, h, (Xp, Yp), (Xu, Yu), (Xv, Yv) = init_bw_step(
@@ -147,7 +166,9 @@ def bw_solver(L=6.0, H=1.0, Ls=1.0, Hs=0.5, h=0.02, Re=100.0, U_max=1.0, rho=1.0
     history = []
     while t < t_end:
         dt = min(time_step(u, v, h, nu, C), t_end - t)
-        u_new, v_new, p, u_star, v_star = step_bw(u, v, p, h, dt, nu, rho, geom, lu, fluid, p_out)
+        u_new, v_new, p, u_star, v_star = step_bw(
+            u, v, p, h, dt, nu, rho, geom, lu, fluid, p_out
+        )
 
         change = max(np.abs(u_new - u).max(), np.abs(v_new - v).max()) / dt
         u, v = u_new, v_new
@@ -156,30 +177,57 @@ def bw_solver(L=6.0, H=1.0, Ls=1.0, Hs=0.5, h=0.02, Re=100.0, U_max=1.0, rho=1.0
 
         if n % report_every == 0 or change < steady_tol:
             q_in, q_out = fluxes(u, h)
-            rec = dict(n=n, t=t, dt=dt, change=change, q_in=q_in, q_out=q_out,
-                       div_star=max_div(u_star, v_star, h, fluid),
-                       div=max_div(u, v, h, fluid))
+            rec = dict(
+                n=n,
+                t=t,
+                dt=dt,
+                change=change,
+                q_in=q_in,
+                q_out=q_out,
+                div_star=max_div(u_star, v_star, h, fluid),
+                div=max_div(u, v, h, fluid),
+            )
             history.append(rec)
             if verbose:
-                print(f"n={n:6d} t={t:7.3f} dt={dt:.2e} |du/dt|={change:.2e} "
-                      f"Qin={q_in:.5f} Qout={q_out:.5f} "
-                      f"div*={rec['div_star']:.2e} div={rec['div']:.2e}")
+                print(
+                    f"n={n:6d} t={t:7.3f} dt={dt:.2e} |du/dt|={change:.2e} "
+                    f"Qin={q_in:.5f} Qout={q_out:.5f} "
+                    f"div*={rec['div_star']:.2e} div={rec['div']:.2e}"
+                )
         if change < steady_tol:
             if verbose:
                 print(f"Steady state reached at t = {t:.3f} after {n} steps.")
             break
 
     q_in, q_out = fluxes(u, h)
-    result = dict(u=u, v=v, p=p, h=h, nu=nu, Re=Re, t=t, steps=n, fluid=fluid,
-                  geom=dict(L=L, H=H, Ls=Ls, Hs=Hs, nx_s=nx_s, ny_s=ny_s),
-                  q_in=q_in, q_out=q_out, max_div=max_div(u, v, h, fluid),
-                  x_r=reattachment_length(u, h, nx_s), history=history)
+    result = dict(
+        u=u,
+        v=v,
+        p=p,
+        h=h,
+        nu=nu,
+        Re=Re,
+        t=t,
+        steps=n,
+        fluid=fluid,
+        geom=dict(L=L, H=H, Ls=Ls, Hs=Hs, nx_s=nx_s, ny_s=ny_s),
+        q_in=q_in,
+        q_out=q_out,
+        max_div=max_div(u, v, h, fluid),
+        x_r=reattachment_length(u, h, nx_s),
+        history=history,
+    )
     if verbose:
         xr = result["x_r"]
         print(f"Re = {Re}, nu = {nu:.4g}, h = {h}")
-        print(f"Q_in = {q_in:.6f}, Q_out = {q_out:.6f}, rel. diff = {abs(q_in - q_out) / q_in:.2e}")
+        print(
+            f"Q_in = {q_in:.6f}, Q_out = {q_out:.6f}, rel. diff = {abs(q_in - q_out) / q_in:.2e}"
+        )
         print(f"max |div u| = {result['max_div']:.2e}")
-        print("Reattachment length: " + (f"{xr:.3f} ({xr / Hs:.2f} step heights)" if xr else "none"))
+        print(
+            "Reattachment length: "
+            + (f"{xr:.3f} ({xr / Hs:.2f} step heights)" if xr else "none")
+        )
     return result
 
 
@@ -222,7 +270,15 @@ def plot_bw(res, quiver_stride=4, save_prefix=None):
     fig, ax = plt.subplots(figsize=(12, 2.8))
     pc = ax.pcolormesh(xc, yc, speed.T, shading="auto", cmap="viridis")
     s = quiver_stride
-    ax.quiver(xc[::s], yc[::s], uc[::s, ::s].T, vc[::s, ::s].T, color="w", scale=25, width=0.0015)
+    ax.quiver(
+        xc[::s],
+        yc[::s],
+        uc[::s, ::s].T,
+        vc[::s, ::s].T,
+        color="w",
+        scale=25,
+        width=0.0015,
+    )
     fig.colorbar(pc, ax=ax, label="|u|")
     add_step(ax)
     ax.set_title(title + " - speed and velocity")

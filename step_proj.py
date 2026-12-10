@@ -27,5 +27,5 @@ def step_proj(u, v, p, h, dt, nu, rho, f, apply_bc, **bc_kwargs):
     u_np[1:-1, 1:-1] -= dt / rho * grad_p(phi, h)[0]
     v_np[1:-1, 1:-1] -= dt / rho * grad_p(phi, h)[1]
     p_np = p.copy()
-    p_np[1:-1,1:-1] += phi
+    p_np[1:-1, 1:-1] += phi
     return u_np, v_np, p_np

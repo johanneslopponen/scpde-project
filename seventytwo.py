@@ -41,7 +41,7 @@ def solve_ab(u, v, h, dt, rho, phib=None):
     outlet = phib is not None
     b = poisson_b(u, v, rho, h, dt, phib)
     N1, N2 = b.shape
-    A = poisson_A(N1, N2,outlet=outlet)
+    A = poisson_A(N1, N2, outlet=outlet)
     lu = splu(A)
     b_vec = b.ravel(order="F")
     if not outlet:

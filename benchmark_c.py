@@ -69,7 +69,7 @@ def solve_navier_stokes(L, H, Umax, nu, pout, rho, N1,N2,e=10e-5):
     while E > e:
         dt = time_step(u,v,h1,h2,nu) # 1. Time step
         (us, vs) = prediction_step(u,v,p,h1,h2,H,Umax,rho,nu,dt,'channel') # 2. Prediction
-        (un, vn, pn, div_star, div_new) = projection_step(us,vs,p,h1,h2,H,Umax,rho,nu,dt,A,'channel') # 3. and 4. 
+        (un, vn, pn, div_star, div_new) = projection_step(us,vs,p,h1,h2,H,Umax,rho,nu,dt,lambda rhs: linalg.spsolve(A,rhs),'channel') # 3. and 4. 
 
         # 5. Verification 
         e_star = np.max(np.abs(div_star))
