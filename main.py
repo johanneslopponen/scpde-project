@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.sparse import lil_matrix
+from scipy.sparse import lil_matrix, linalg
 import matplotlib.pyplot as plt
 
 def MAC_grid(L, H, N1, N2):
@@ -204,7 +204,7 @@ def Poisson_matrix(N1, N2, h1, h2, problem):
     # convert A to csc format and return it
     return A.tocsc()
 
-def projection_step(us, vs, p, h1, h2, H, U, rho, nu, dt, solve_poisson, problem):
+def projection_step(us, vs, p, h1, h2, H, U, rho, nu, dt, A, problem):
     
     N1, N2 = p.shape
     
@@ -225,7 +225,7 @@ def projection_step(us, vs, p, h1, h2, H, U, rho, nu, dt, solve_poisson, problem
         rhs[0] = 0.0
     
     # Solve the Poisson equation
-    phi = solve_poisson(rhs)
+    phi = linalg.spsolve(A,rhs)
     
     # Convert the solution back to a 2D array
     phi = phi.reshape((N1, N2), order='F')
@@ -250,8 +250,10 @@ def projection_step(us, vs, p, h1, h2, H, U, rho, nu, dt, solve_poisson, problem
     # -------------------------------------------------
     # Pressure update
     # -------------------------------------------------
-    
+    pout = 1
     pn = p + phi
+    if problem == 'channel':
+        pn[-1,:] = pout
     
     # Divergence after projection
     div_new = divergence(un, vn, h1, h2)
@@ -278,3 +280,71 @@ def time_step(u, v, h1, h2, nu, C = 0.5):
     
     dt = C * min(dt_conv, dt_diff, dt_cd)
     return dt    
+# ### C. Benchmark II: Channel flow
+
+# L = 4
+# H = 1
+# Umax = 5
+# nu = 0.01
+# N1 = 50
+# N2 = 50
+# pout = 1
+# rho = 1
+
+# (h1, h2, Xp, Yp, Xu, Yu, Xv, Yv) = MAC_grid(L, H, N1, N2)
+# u = np.zeros((N1+1,N2))
+# v = np.zeros((N1,N2+1))
+# p = np.zeros((N1,N2))
+# p[:,-1] = pout
+
+# def solve_poisson(rhs, A):
+#     return linalg.spsolve(A,rhs)
+# def steady_state(u, un, v, vn, dt, Umax, H):
+#     return H/(dt*Umax**2)*max(np.max(np.abs(un-u)), np.max(np.abs(vn-v)))
+    
+
+# velocity_BC(u,v,H,Umax,'channel')
+# A = Poisson_matrix(N1,N2,h1,h2,'channel')
+# t = 0
+# E = 1
+
+# while E > 0.3:
+#     dt = time_step(u,v,h1,h2,nu) # 1. Time step
+#     (us, vs) = prediction_step(u,v,p,h1,h2,H,Umax,rho,nu,dt,'channel') # 2. Prediction
+#     (un, vn, pn, div_star, div_new) = projection_step(us,vs,p,h1,h2,H,Umax,rho,nu,dt,A,solve_poisson,'channel') # 3. and 4. 
+
+#     # Verification
+#     e_star = np.max(np.abs(div_star))
+#     e_new = np.max(np.abs(div_new))
+#     Qin = h2*np.sum(u[0, :])
+#     Qout = h2*np.sum(u[-1, :])
+
+#     u_interpolated = 1/2*(un[:-1,:] + un[1:,:])
+#     v_interpolated = 1/2*(vn[:,:-1] + vn[:,1:])
+    
+#     E = steady_state(u, un, v, vn, dt, Umax, H)
+
+#     u = un
+#     v = vn
+#     p = pn
+#     t += dt
+# plt.figure(1)
+# plt.streamplot(Xp.T, Yp.T, u_interpolated.T, v_interpolated.T)
+# u_mag = np.hypot(u_interpolated.T, v_interpolated.T)
+# plt.savefig("plot1.png", dpi=300, bbox_inches="tight")
+
+# plt.figure(2, figsize=(10, 4))
+# contour = plt.contourf(Xp, Yp, u_mag,levels=20,cmap="viridis")
+# plt.quiver(Xp, Yp, u_interpolated, v_interpolated, color="white")
+# plt.colorbar(contour, label="Velocity magnitude")
+# plt.xlabel("x")
+# plt.ylabel("y")
+# plt.title("Velocity magnitude and velocity field")
+# plt.axis("equal")
+# plt.savefig("plot2.png", dpi=300, bbox_inches="tight")
+
+    
+
+
+
+
