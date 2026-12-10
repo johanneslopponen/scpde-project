@@ -287,12 +287,12 @@ def plot_bw(res, quiver_stride=4, save_prefix=None):
 
     if save_prefix:
         for name, f in zip(("stream", "speed"), figs):
-            f.savefig(f"{save_prefix}_{name}.png", dpi=150)
+            f.savefig(f"{save_prefix}_{name}.png", dpi=300)
     return figs
 
 
 if __name__ == "__main__":
-    for Re in (50, 150):
+    for Re in (50, 150, 200):
         res = bw_solver(Re=Re, h=0.02, t_end=60.0)
         plot_bw(res, save_prefix=f"bw_Re{Re}")
     plt.show()
