@@ -135,7 +135,7 @@ def reattachment_length(u, h, nx_s):
 
 
 def bw_solver(
-    L=6.0,
+    L=3.0,
     H=1.0,
     Ls=1.0,
     Hs=0.5,
@@ -292,7 +292,7 @@ def plot_bw(res, quiver_stride=4, save_prefix=None):
 
 
 if __name__ == "__main__":
-    for Re in (50, 150, 200):
-        res = bw_solver(Re=Re, h=0.02, t_end=60.0)
+    for Re in (100,200):
+        res = bw_solver(Re=Re, h=0.02, t_end=150.0)
         plot_bw(res, save_prefix=f"bw_Re{Re}")
     plt.show()
