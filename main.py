@@ -209,7 +209,7 @@ def Poisson_matrix(N1, N2, h1, h2, problem):
     return A.tocsc()
 
 
-def projection_step(us, vs, p, h1, h2, H, U, rho, nu, dt, solve_poisson, problem):
+def projection_step(us, vs, p, pout, h1, h2, H, U, rho, nu, dt, solve_poisson, problem):
 
     N1, N2 = p.shape
 
@@ -256,7 +256,6 @@ def projection_step(us, vs, p, h1, h2, H, U, rho, nu, dt, solve_poisson, problem
     # Pressure update
     # -------------------------------------------------
 
-    pout = 1
     pn = p + phi
     if problem == "channel":
         pn[-1, :] = pout

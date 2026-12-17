@@ -37,16 +37,28 @@ def plot_pressure_map(Xp, Yp, p):
     plt.xlabel("x")
     plt.ylabel("y")
     plt.title("Pressure map")
-    plt.savefig("pressure_map.png", dpi=400, bbox_inches="tight")
+    plt.savefig("c_pressure_map.png", dpi=400, bbox_inches="tight")
 
 def max_error(numerical, analytical):
     return np.max(np.abs(numerical - analytical))
     
-def compare_ana_vs_num_cross(Xp, Yp, u_interpolated, v_interpolated, N1):
+def compare_ana_vs_num_cross(Xp, Yp, u_interpolated, v_interpolated, N1, compare_plot=False):
     x = int(np.floor(N1/2))
     y = Yp[x, :]
     u_analytical = poiseuille_flow(y, Umax, H)
     u_numerical = u_interpolated.T[:, x]
+
+    if compare_plot:
+        plt.figure(figsize=(6, 4))
+        plt.plot(u_analytical, y, label="Analytical")
+        plt.plot(u_numerical, y, "--", label="Numerical")
+
+        plt.xlabel(r"$ |\mathbf{u}|$")
+        plt.ylabel("$y$")
+        plt.title(f"Velocity profile at crossection $x={N1/x}$")
+        plt.legend()
+        plt.savefig("c_num_vs_analytical.png", dpi=300, bbox_inches="tight")
+    
     return max_error(u_numerical,u_analytical)
 
 def solve_navier_stokes(L, H, Umax, nu, pout, rho, N1,N2,e=10e-5):
@@ -69,7 +81,7 @@ def solve_navier_stokes(L, H, Umax, nu, pout, rho, N1,N2,e=10e-5):
     while E > e:
         dt = time_step(u,v,h1,h2,nu) # 1. Time step
         (us, vs) = prediction_step(u,v,p,h1,h2,H,Umax,rho,nu,dt,'channel') # 2. Prediction
-        (un, vn, pn, div_star, div_new) = projection_step(us,vs,p,h1,h2,H,Umax,rho,nu,dt,lambda rhs: linalg.spsolve(A,rhs),'channel') # 3. and 4. 
+        (un, vn, pn, div_star, div_new) = projection_step(us,vs,p,pout,h1,h2,H,Umax,rho,nu,dt,lambda rhs: linalg.spsolve(A,rhs),'channel') # 3. and 4. 
 
         # 5. Verification 
         e_star = np.max(np.abs(div_star))
@@ -127,7 +139,7 @@ plt.plot(N,error)
 plt.xlabel(r'$N_1=N_2=N$')
 plt.ylabel(r"Max error")
 plt.title("Maximum error of numerical solution")
-plt.savefig("Max_error.png", dpi=300, bbox_inches="tight")
+plt.savefig("c_max_error.png", dpi=300, bbox_inches="tight")
 
 ## Discrete incompressibility (ignoring first 10 values for visibility)
 plt.figure(figsize=(6,4))
@@ -147,18 +159,5 @@ plt.xlabel("Time step n")
 plt.ylabel("Flux")
 plt.legend()
 plt.savefig("c_flux.png", dpi=300, bbox_inches="tight")
-
-
-
-
-
-
-
-
-
-# x = int(np.floor(N1/2))
-# y = Yp[x, :]
-# u_analytical = poiseuille_flow(y, Umax, H)
-# u_mag = np.hypot(u_interpolated.T, v_interpolated.T)
-# u_numerical = u_mag[:, x]
-# print(max_error(u_numerical,u_analytical))
+### Compare analytical vs numerical solution
+compare_ana_vs_num_cross(Xp, Yp, u_interpolated, v_interpolated, N1, compare_plot=True)
